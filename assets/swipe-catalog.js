@@ -1,10 +1,12 @@
-(()=>{'use strict';
+(async()=>{'use strict';
+await window.blReady;
 const stage=document.getElementById('carousel-stage');if(!stage)return;
 const cards=Array.from(stage.querySelectorAll('.swipe-card')),dots=Array.from(document.querySelectorAll('.carousel-dots button')),status=document.getElementById('slide-status'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),shell=document.querySelector('.carousel-shell');
+if(!cards.length)return;
 let current=0,busy=false,gesture=null,suppressUntil=0,hintTimer=0,visible=true,lastTouch=0;
 const wrap=n=>(n+cards.length)%cards.length,title=c=>c.querySelector('h3').textContent.trim(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const threshold=()=>Math.min(46,Math.max(22,stage.clientWidth*.065));
-function updateUI(){cards.forEach((card,i)=>{const active=i===current;card.classList.toggle('active',active);card.inert=!active;card.setAttribute('aria-hidden',String(!active));});dots.forEach((dot,i)=>{if(i===current)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});status.textContent=title(cards[current])+' · '+(current+1)+' de '+cards.length;}
+function updateUI(){cards.forEach((card,i)=>{const active=i===current;card.classList.toggle('active',active);card.inert=!active;card.setAttribute('aria-hidden',String(!active));});dots.forEach((dot,i)=>{if(i===current)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');});status.textContent=title(cards[current])+' · '+(current+1)+' de '+cards.length;window.dispatchEvent(new CustomEvent('bl-card',{detail:cards[current].id}));}
 function syncDownloads(){for(const card of cards){const row=document.querySelector('.quick-row[data-app="'+card.id+'"]');if(!row)continue;const a=card.querySelector('.download'),small=card.querySelector('.release-info');row.querySelector('strong').textContent=title(card);if(a)row.querySelector('a').href=a.href;if(small)row.querySelector('small').textContent=small.textContent;}}
 function stopHint(){clearTimeout(hintTimer);cards.forEach(c=>c.classList.remove('idle-hint'));}
 function armHint(){stopHint();if(!visible||document.hidden||reduced.matches||busy||gesture)return;hintTimer=setTimeout(()=>{if(!visible||document.hidden||reduced.matches||busy||gesture)return;const card=cards[current];card.classList.add('idle-hint');card.addEventListener('animationend',()=>card.classList.remove('idle-hint'),{once:true});},5000);}
@@ -25,7 +27,7 @@ function step(dir){show(current+dir,dir);}
 dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i,i>current?1:-1)));
 window.addEventListener('hashchange',()=>{const i=matchHash();if(i>=0&&i!==current)show(i,i>current?1:-1);});
 shell.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}});
-function begin(id,x,y,kind){if(busy||gesture)return;stopHint();const now=performance.now();gesture={id,kind,x,y,lastX:x,lastT:now,startT:now,velocity:0,dx:0,dy:0,horizontal:false,neighbor:null};}
+function begin(id,x,y,kind){if(busy||gesture||cards.length<2)return;stopHint();const now=performance.now();gesture={id,kind,x,y,lastX:x,lastT:now,startT:now,velocity:0,dx:0,dy:0,horizontal:false,neighbor:null};}
 function move(id,x,y,kind,event){if(!gesture||gesture.id!==id||gesture.kind!==kind)return;const g=gesture,dx=x-g.x,dy=y-g.y;
 if(!g.horizontal){
  if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*1.35){gesture=null;armHint();return;}
