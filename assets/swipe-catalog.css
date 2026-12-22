@@ -6,3 +6,15 @@
 @media(prefers-reduced-motion:reduce){.carousel-stage.enhanced .swipe-card.moving,.carousel-dots button span{transition:none}}
 
 @media(min-width:731px){.carousel-stage .visual{height:auto;min-height:400px}}
+
+/* Arrastre continuo: la tarjeta vecina entra a la vez que la activa sale. */
+.carousel-controls{justify-content:center;max-width:none;margin-top:12px}
+.carousel-stage.enhanced .swipe-card.drag-neighbor{visibility:visible;pointer-events:none;z-index:1;transition:none}
+.carousel-stage.enhanced .swipe-card.active{z-index:2}
+.carousel-stage.enhanced .swipe-card.moving{visibility:visible;pointer-events:none;transition:transform .32s cubic-bezier(.18,.75,.22,1);will-change:transform}
+.carousel-stage.enhanced .swipe-card.dragging{transition:none;will-change:transform;user-select:none;cursor:grabbing}
+.carousel-stage.enhanced .swipe-card.dragging .visual{cursor:grabbing}
+.carousel-stage.enhanced .swipe-card.idle-hint{animation:swipe-nudge .64s cubic-bezier(.36,.07,.19,.97) both;transform-origin:50% 70%}
+@keyframes swipe-nudge{0%,100%{transform:translateX(0) rotate(0)}16%{transform:translateX(-7px) rotate(-.45deg)}32%{transform:translateX(8px) rotate(.45deg)}48%{transform:translateX(-6px) rotate(-.3deg)}64%{transform:translateX(4px) rotate(.2deg)}80%{transform:translateX(-2px) rotate(-.1deg)}}
+.carousel-shell:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:22px}
+@media(prefers-reduced-motion:reduce){.carousel-stage.enhanced .swipe-card.idle-hint{animation:none}.carousel-stage.enhanced .swipe-card.moving{transition:none}}
