@@ -1,0 +1,25 @@
+name: Actualizar precios de Gasolina
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gasolina-prices
+  cancel-in-progress: false
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 gasolina-web/tools/refresh.py
+      - run: |
+          git config user.name "Gasolina data bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gasolina-web/data
+          git diff --cached --quiet && exit 0
+          git commit -m "Actualizar precios oficiales de Gasolina"
+          git pull --rebase
+          git push

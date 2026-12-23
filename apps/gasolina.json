@@ -1,7 +1,6 @@
 {
-  "name": "Gasolina",
-  "version": "v1.2",
-  "url": "apps/GasolinaSCQ-v1.2.apk",
-  "size": 230357,
-  "sha256": "f8c80db9075781659a868d66d52e07a9c07f52dee4d23b93105f8868b4b1c41e"
+  "version": "2.1",
+  "versionCode": 5,
+  "url": "https://andresblancoprendes.github.io/apps/Gasolina-v2.1.apk",
+  "notes": "Aviso de nuevas versiones cada siete días. Conserva los widgets y las funciones de la versión 2.0."
 }
