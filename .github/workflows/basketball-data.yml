@@ -1,0 +1,48 @@
+name: Basketball Hub data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/basketball-data.yml'
+      - 'basketball-web/collector/**'
+  schedule:
+    - cron: '7,22,37,52 10-23 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: basketball-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch and validate feeds
+        run: |
+          mkdir -p /tmp/bh-classes /tmp/bh-deps
+          curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar -o /tmp/bh-deps/jsoup.jar
+          curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o /tmp/bh-deps/json.jar
+          javac -encoding UTF-8 -cp '/tmp/bh-deps/*' -d /tmp/bh-classes $(find basketball-web/collector -name '*.java')
+          for pair in 'acb widget' 'u ligauwidget'; do
+            read -r league pkg <<< "$pair"
+            if timeout 100 java -cp '/tmp/bh-classes:/tmp/bh-deps/*' "es.obradoiro.$pkg.WebExport" "/tmp/$league.json"; then
+              python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["table"])>=14 and len(d["fixtures"])>0 and len(d["scores"])>0' "/tmp/$league.json" && mv "/tmp/$league.json" "basketball-web/$league.json" || echo "Invalid snapshot, keeping previous data"
+            else
+              echo "Feed unavailable, keeping previous data"
+            fi
+          done
+      - name: Publish latest data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add basketball-web/acb.json basketball-web/u.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Basketball Hub data'
+            git pull --rebase
+            git push
+          fi
