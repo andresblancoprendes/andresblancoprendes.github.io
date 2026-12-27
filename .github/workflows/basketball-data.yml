@@ -36,11 +36,13 @@ jobs:
               echo "Feed unavailable, keeping previous data"
             fi
           done
+          if test -s /tmp/bh-players.json; then mv /tmp/bh-players.json basketball-web/players.json; fi
       - name: Publish latest data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add basketball-web/acb.json basketball-web/u.json
+          if test -f basketball-web/players.json; then git add basketball-web/players.json; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Update Basketball Hub data'
             git pull --rebase
